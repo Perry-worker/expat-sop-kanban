@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEU外派流程标准SOP看板</title>
+<style>
+  :root {
+    --bg: #f0f2f5;
+    --bg-card: #ffffff;
+    --bg-col: #f7f8fa;
+    --bg-input: #fafbfc;
+    --text: #1a1a2e;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --border: #e2e8f0;
+    --border-hover: #cbd5e1;
+    --accent: #e8edf2;
+    --accent-hover: #d0d8e0;
+    --role-dept: #2563eb;
+    --role-hrbp: #16a34a;
+    --role-hrbp-lead: #9333ea;
+    --role-employee: #f59e0b;
+    --role-supervisor: #0891b2;
+    --role-ssc: #6366f1;
+    --role-country-gm: #dc2626;
+    --role-country-hrbp: #db2777;
+    --radius: 8px;
+    --radius-sm: 4px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.06);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .header {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .header-left h1 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .header-left p {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .header-right {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .filter-group {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 2px 8px;
+  }
+
+  .filter-group label {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .filter-group select {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 12px;
+    padding: 4px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .filter-group select option {
+    background: var(--bg-card);
+  }
+
+  .btn {
+    background: var(--bg-col);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: var(--accent);
+    border-color: var(--border-hover);
+  }
+
+  .btn-primary {
+    background: var(--role-dept);
+    border-color: var(--role-dept);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: #3a8ae6;
+  }
+
+  .btn-danger {
+    background: transparent;
+    border-color: #dc2626;
+    color: #dc2626;
+  }
+
+  .btn-danger:hover {
+    background: #dc2626;
+    color: #fff;
+  }
+
+  /* 视图切换标签 */
+  .view-tabs {
+    display: flex;
+    gap: 4px;
+    margin-right: 16px;
+  }
+
+  .view-tab {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+
+  .view-tab:hover {
+    color: var(--text);
+    border-color: var(--border-hover);
+  }
+
+  .view-tab.active {
+    background: var(--role-dept);
+    border-color: var(--role-dept);
+    color: #fff;
+  }
+
+  .board {
+    display: flex;
+    gap: 12px;
+    padding: 16px;
+    overflow-x: auto;
+    min-height: calc(100vh - 70px);
+  }
+
+  .board.hidden { display: none; }
+
+  /* 流程图视图 — 从左到右 */
+  .flowchart {
+    display: none;
+    padding: 24px 32px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    height: calc(100vh - 130px);
+  }
+
+  .flowchart.active { display: flex; align-items: flex-start; gap: 0; min-width: 0; }
+
+  .flowchart-track {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    min-height: 100%;
+  }
+
+  .flowchart-stage {
+    flex: 0 0 300px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding: 0 8px;
+  }
+
+  .flowchart-stage-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 14px 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    flex-shrink: 0;
+  }
+
+  .flowchart-stage-num {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .flowchart-stage-info h3 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 1px;
+  }
+
+  .flowchart-stage-info p {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* 连接箭头 — 横线+箭头 */
+  .flowchart-connector {
+    flex: 0 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    color: var(--text-dim);
+    font-size: 22px;
+    margin-top: -12px;
+    position: relative;
+  }
+
+  .flowchart-connector::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 20px;
+    height: 2px;
+    background: var(--border);
+  }
+
+  .flowchart-connector::after {
+    content: '›';
+    font-size: 28px;
+    color: var(--text-dim);
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    line-height: 1;
+  }
+
+  .flowchart-tasks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 2px;
+  }
+
+  .flowchart-task {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    transition: box-shadow 0.2s;
+    flex-shrink: 0;
+  }
+
+  .flowchart-task:hover {
+    box-shadow: var(--shadow);
+    border-color: var(--border-hover);
+  }
+
+  .flowchart-task-title {
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .flowchart-task-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+
+  .flowchart-task-roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .flowchart-empty {
+    padding: 12px 16px;
+    color: var(--text-dim);
+    font-size: 12px;
+    text-align: center;
+    background: var(--bg-col);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .flowchart-end {
+    flex: 0 0 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    gap: 6px;
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+
+  .flowchart-end-marker {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--text-dim);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .flowchart-end-marker::after {
+    content: '●';
+    font-size: 6px;
+    color: var(--text-dim);
+  }
+
+  @media (max-width: 768px) {
+    .flowchart-stage {
+      flex: 0 0 260px;
+    }
+    .flowchart-connector {
+      flex: 0 0 28px;
+    }
+  }
+
+  .column {
+    flex: 0 0 300px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 100px);
+  }
+
+  .column-header {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: grab;
+  }
+
+  .column-header:active { cursor: grabbing; }
+
+  .column-title {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .column-badge {
+    background: var(--bg-col);
+    color: var(--text-muted);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 400;
+  }
+
+  .column-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .column-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 80px;
+  }
+
+  .column-body.drag-over {
+    background: rgba(61, 90, 128, 0.15);
+  }
+
+  .column-footer {
+    padding: 8px 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .add-card-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px dashed var(--border);
+    color: var(--text-muted);
+    border-radius: var(--radius-sm);
+    padding: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .add-card-btn:hover {
+    border-color: var(--border-hover);
+    color: var(--text);
+    background: var(--bg-col);
+  }
+
+  .card {
+    background: var(--bg-col);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    cursor: grab;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+
+  .card:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow);
+  }
+
+  .card:active { cursor: grabbing; }
+
+  .card.dragging {
+    opacity: 0.5;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    padding-right: 20px;
+    word-break: break-word;
+  }
+
+  .card-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+
+  .tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .tag-role-dept { background: rgba(37, 99, 235, 0.12); color: var(--role-dept); }
+  .tag-role-hrbp { background: rgba(22, 163, 74, 0.12); color: var(--role-hrbp); }
+  .tag-role-hrbp-lead { background: rgba(147, 51, 234, 0.12); color: var(--role-hrbp-lead); }
+  .tag-role-employee { background: rgba(245, 158, 11, 0.12); color: var(--role-employee); }
+  .tag-role-supervisor { background: rgba(8, 145, 178, 0.12); color: var(--role-supervisor); }
+  .tag-role-ssc { background: rgba(99, 102, 241, 0.12); color: var(--role-ssc); }
+  .tag-role-country-gm { background: rgba(220, 38, 38, 0.12); color: var(--role-country-gm); }
+  .tag-role-country-hrbp { background: rgba(219, 39, 119, 0.12); color: var(--role-country-hrbp); }
+
+  /* 角色分工模块 */
+  .role-section {
+    margin: 0 16px 0;
+  }
+
+  .role-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .role-section-header h3 {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .role-section-header .collapse-icon {
+    font-size: 12px;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+  }
+
+  .role-section-header.collapsed .collapse-icon {
+    transform: rotate(-90deg);
+  }
+
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 12px;
+    padding: 16px 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+
+  .role-section.collapsed .role-grid {
+    display: none;
+  }
+
+  .role-card {
+    background: var(--bg-col);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .role-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow);
+  }
+
+  .role-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .role-card-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .role-card-name {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .role-card-edit-hint {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    font-size: 10px;
+    color: var(--text-dim);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .role-card:hover .role-card-edit-hint {
+    opacity: 1;
+  }
+
+  .role-card-body {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .role-card-body:empty::after {
+    content: '点击编辑分工内容';
+    color: var(--text-dim);
+    font-style: italic;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .card-deadline {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .card-actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .card:hover .card-actions { opacity: 1; }
+
+  .card-action-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+
+  .card-action-btn:hover {
+    background: var(--accent);
+    color: var(--text);
+  }
+
+  .card-action-btn.delete:hover {
+    background: #dc2626;
+    color: #fff;
+    border-color: #dc2626;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-header h2 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+  }
+
+  .modal-close:hover { background: var(--bg-col); color: var(--text); }
+
+  .modal-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .modal-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--accent-hover);
+  }
+
+  .form-group textarea {
+    resize: vertical;
+    min-height: 60px;
+  }
+
+  .form-group select option {
+    background: var(--bg-card);
+  }
+
+  .form-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  .form-row .form-group { flex: 1; }
+
+  .role-checkbox-group {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .role-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+
+  .role-checkbox input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--accent-hover);
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    padding: 8px 24px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-muted);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .empty-hint {
+    text-align: center;
+    padding: 20px 10px;
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-col);
+    border: 1px solid var(--border-hover);
+    color: var(--text);
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    box-shadow: var(--shadow-lg);
+    z-index: 300;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .toast.show { opacity: 1; }
+
+  .column-body::-webkit-scrollbar { width: 6px; }
+  .column-body::-webkit-scrollbar-track { background: transparent; }
+  .column-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .column-body::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+
+  .board::-webkit-scrollbar { height: 8px; }
+  .board::-webkit-scrollbar-track { background: var(--bg); }
+  .board::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  @media (max-width: 768px) {
+    .header { flex-direction: column; align-items: flex-start; }
+    .column { flex: 0 0 260px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>GEU外派流程标准SOP看板</h1>
+    <p>5 阶段全流程管理 · 可拖拽编辑 · 自动保存</p>
+  </div>
+  <div class="header-right">
+    <div class="view-tabs">
+      <button class="view-tab active" onclick="switchView('kanban')" data-view="kanban">看板视图</button>
+      <button class="view-tab" onclick="switchView('flowchart')" data-view="flowchart">流程图视图</button>
+    </div>
+    <div class="filter-group">
+      <label>角色</label>
+      <select id="filterRole">
+        <option value="">全部</option>
+        <option value="dept">部门负责人</option>
+        <option value="hrbp">HRBP</option>
+        <option value="hrbp-lead">HRBP负责人</option>
+        <option value="employee">员工本人</option>
+        <option value="supervisor">直接上级</option>
+        <option value="ssc">SSC</option>
+        <option value="country-gm">国家GM</option>
+        <option value="country-hrbp">国家HRBP</option>
+      </select>
+    </div>
+    <button class="btn" onclick="exportData()">导出</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()">导入</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="btn btn-danger" onclick="resetData()">重置</button>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><span class="legend-dot" style="background:#2563eb"></span>部门负责人</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#16a34a"></span>HRBP</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#9333ea"></span>HRBP负责人</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>员工本人</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#0891b2"></span>直接上级</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#6366f1"></span>SSC</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#dc2626"></span>国家GM</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#db2777"></span>国家HRBP</div>
+</div>
+
+<div class="role-section" id="roleSection">
+  <div class="role-section-header" onclick="toggleRoleSection()">
+    <h3>&#128101; 角色分工</h3>
+    <span class="collapse-icon">&#9660;</span>
+  </div>
+  <div class="role-grid" id="roleGrid"></div>
+</div>
+
+<div class="board" id="board"></div>
+
+<div class="flowchart" id="flowchart"></div>
+
+<div class="modal-overlay" id="cardModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">新增任务</h2>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>任务名称 *</label>
+        <input type="text" id="cardTitle" placeholder="输入任务名称" maxlength="50">
+      </div>
+      <div class="form-group">
+        <label>任务描述</label>
+        <textarea id="cardDesc" placeholder="补充说明（可选）" maxlength="200"></textarea>
+      </div>
+      <div class="form-group">
+        <label>所属阶段</label>
+        <select id="cardColumn"></select>
+      </div>
+      <div class="form-group">
+        <label>负责角色（可多选）</label>
+        <div class="role-checkbox-group">
+          <label class="role-checkbox"><input type="checkbox" value="dept" id="roleDept"> 部门负责人</label>
+          <label class="role-checkbox"><input type="checkbox" value="hrbp" id="roleHrbp"> HRBP</label>
+          <label class="role-checkbox"><input type="checkbox" value="hrbp-lead" id="roleHrbpLead"> HRBP负责人</label>
+          <label class="role-checkbox"><input type="checkbox" value="employee" id="roleEmployee"> 员工本人</label>
+          <label class="role-checkbox"><input type="checkbox" value="supervisor" id="roleSupervisor"> 直接上级</label>
+          <label class="role-checkbox"><input type="checkbox" value="ssc" id="roleSsc"> SSC</label>
+          <label class="role-checkbox"><input type="checkbox" value="country-gm" id="roleCountryGm"> 国家GM</label>
+          <label class="role-checkbox"><input type="checkbox" value="country-hrbp" id="roleCountryHrbp"> 国家HRBP</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>截止日期</label>
+        <input type="date" id="cardDeadline">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveCard()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="roleModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="roleModalTitle">编辑角色分工</h2>
+      <button class="modal-close" onclick="closeRoleModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>角色名称</label>
+        <input type="text" id="roleName" readonly style="background:#e8edf2;color:var(--text-muted)">
+      </div>
+      <div class="form-group">
+        <label>分工内容 *</label>
+        <textarea id="roleDesc" placeholder="描述该角色在SOP各阶段的职责与分工..." rows="6" maxlength="500"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeRoleModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveRoleAssignment()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const COLUMN_CONFIG = [
+  { id: 'col1', title: '阶段一：需求发起与确认', dot: '#4a9eff', subtitle: '需求初审与可行性评估' },
+  { id: 'col2', title: '阶段二：人员资质与材料递交', dot: '#2ecc71', subtitle: '候选人评估与签证材料准备' },
+  { id: 'col3', title: '阶段三：外派协议与外派薪酬方案拟定', dot: '#9b59b6', subtitle: '方案制定与双线审批' },
+  { id: 'col4', title: '阶段四：外派与执行跟踪', dot: '#f39c12', subtitle: '签约、安置、落地支持与合规跟踪' },
+  { id: 'col5', title: '阶段五：回任续期', dot: '#e74c3c', subtitle: '回任/续期/终止' }
+];
+
+const DEFAULT_CARDS = [
+  { id: 'c1', col: 'col1', title: '发起外派需求', desc: '明确外派国家、岗位、外派周期、预算预估', roles: ['dept'], deadline: '' },
+  { id: 'c2', col: 'col1', title: '初审业务必要性', desc: '评估业务需求合理性、预算承担、战略匹配度', roles: ['dept'], deadline: '' },
+  { id: 'c3', col: 'col1', title: '欧洲可行性评估', desc: '签证可行性、合规要求、成本预估、当地劳动法初查', roles: ['hrbp'], deadline: '' },
+  { id: 'c4', col: 'col1', title: '知悉/备案', desc: '重大外派项目提前知会HRBP负责人', roles: ['hrbp-lead'], deadline: '' },
+
+  { id: 'c5', col: 'col2', title: '推荐候选人', desc: '提名符合岗位要求的内部人员', roles: ['dept','supervisor'], deadline: '' },
+  { id: 'c6', col: 'col2', title: '组织多维评估', desc: '专业能力、语言能力、跨文化适应性评估', roles: ['hrbp','employee'], deadline: '' },
+  { id: 'c7', col: 'col2', title: '欧洲签证资格预审', desc: '学历/工作年限/薪资门槛核查（申根工签/欧盟蓝卡）', roles: ['hrbp','ssc'], deadline: '' },
+  { id: 'c8', col: 'col2', title: '审核评估报告', desc: '确认评估合规性与人员匹配度', roles: ['hrbp-lead','supervisor'], deadline: '' },
+
+  { id: 'c9', col: 'col3', title: '制定外派方案', desc: '薪酬包、住房、子女教育、签证路径、保险、税务安排、外派期限、考核标准', roles: ['hrbp','ssc'], deadline: '' },
+  { id: 'c10', col: 'col3', title: '方案初审（合规性）', desc: '审核薪酬合理性、预算合规、欧盟法规符合性', roles: ['hrbp-lead'], deadline: '' },
+  { id: 'c11', col: 'col3', title: '审批业务必要性', desc: '确认业务目标、预算承担、外派周期', roles: ['dept'], deadline: '' },
+  { id: 'c12', col: 'col3', title: 'HRBP负责人终审', desc: '最终批准外派方案生效', roles: ['hrbp-lead'], deadline: '' },
+
+  { id: 'c13', col: 'col4', title: '签署外派协议', desc: '劳动合同变更+外派补充协议（含薪酬、期限、回任条款）', roles: ['dept','hrbp','employee'], deadline: '' },
+  { id: 'c14', col: 'col4', title: '启动签证办理', desc: '协调签证代理/移民律师，提交申根工签/蓝卡申请', roles: ['hrbp','ssc'], deadline: '' },
+  { id: 'c15', col: 'col4', title: '跨文化与合规培训', desc: '当地文化、劳动法、安全、税务知识培训', roles: ['hrbp','employee'], deadline: '' },
+  { id: 'c16', col: 'col4', title: '安置准备', desc: '住房安排、机票、国际保险、银行卡、子女入学', roles: ['hrbp','ssc'], deadline: '' },
+  { id: 'c17', col: 'col4', title: '抵达后落地支持', desc: '协助完成当地登记、税号、社保开户', roles: ['hrbp','ssc','employee'], deadline: '' },
+  { id: 'c18', col: 'col4', title: '绩效管理与业务指导', desc: '季度KPI考核、业务目标跟踪', roles: ['dept','supervisor'], deadline: '' },
+  { id: 'c19', col: 'col4', title: '定期沟通与支持', desc: '月度沟通记录、解决实际问题', roles: ['hrbp','employee','supervisor'], deadline: '' },
+  { id: 'c20', col: 'col4', title: '合规跟踪', desc: 'Posted Worker Directive、劳动法、社保续缴、签证续期', roles: ['hrbp','ssc'], deadline: '' },
+  { id: 'c21', col: 'col4', title: '监督外派合规', desc: '定期审核合规状态，半年合规审查', roles: ['hrbp-lead'], deadline: '' },
+
+  { id: 'c22', col: 'col5', title: '外派期满评估', desc: '提前3-6个月启动评估，决定回任/续期/终止', roles: ['hrbp'], deadline: '' },
+  { id: 'c23', col: 'col5', title: '回任安置', desc: '岗位安排、过渡期、知识传承、经验复用', roles: ['dept','hrbp'], deadline: '' },
+  { id: 'c24', col: 'col5', title: '续期审批', desc: '重新走阶段三审批流程，更新外派方案', roles: ['hrbp-lead'], deadline: '' },
+  { id: 'c25', col: 'col5', title: '终止退出（合规）', desc: '遵守当地通知期+遣散规定，不可按中国劳动法直接解除', roles: ['hrbp-lead'], deadline: '' }
+];
+
+const ROLE_LABELS = {
+  'dept': '部门负责人',
+  'hrbp': 'HRBP',
+  'hrbp-lead': 'HRBP负责人',
+  'employee': '员工本人',
+  'supervisor': '直接上级',
+  'ssc': 'SSC',
+  'country-gm': '国家GM',
+  'country-hrbp': '国家HRBP'
+};
+
+const ROLE_TAG_CLASS = {
+  'dept': 'tag-role-dept',
+  'hrbp': 'tag-role-hrbp',
+  'hrbp-lead': 'tag-role-hrbp-lead',
+  'employee': 'tag-role-employee',
+  'supervisor': 'tag-role-supervisor',
+  'ssc': 'tag-role-ssc',
+  'country-gm': 'tag-role-country-gm',
+  'country-hrbp': 'tag-role-country-hrbp'
+};
+
+const ROLE_DOT_COLORS = {
+  'dept': '#2563eb',
+  'hrbp': '#16a34a',
+  'hrbp-lead': '#9333ea',
+  'employee': '#f59e0b',
+  'supervisor': '#0891b2',
+  'ssc': '#6366f1',
+  'country-gm': '#dc2626',
+  'country-hrbp': '#db2777'
+};
+
+const DEFAULT_ROLE_ASSIGNMENTS = [
+  { role: 'dept', desc: '发起外派需求并审批业务必要性；提名/确认候选人；外派期间绩效管理与业务指导；回任岗位安排决策。' },
+  { role: 'hrbp', desc: '全流程协调执行：可行性评估、方案制定、签证协调、培训组织、安置支持、合规跟踪、定期沟通与支持。' },
+  { role: 'hrbp-lead', desc: '重大外派项目备案知悉；审核评估报告合规性；审批外派方案合规性与终审生效；监督外派合规，定期审核。' },
+  { role: 'employee', desc: '参与多维评估面试；签署外派协议；参加跨文化/合规培训；配合安置和落地手续；定期沟通反馈。' },
+  { role: 'supervisor', desc: '推荐候选人并参与评估审核；外派期间绩效管理与业务指导；月度沟通记录与问题反馈。' },
+  { role: 'ssc', desc: '签证资格预审及材料递交；薪酬福利数据核算；安置准备（住房/机票/保险/银行卡）；落地支持（登记/税号/社保）。' },
+  { role: 'country-gm', desc: '负责外派目的地国家的业务统筹与当地资源协调；审批外派人员在当地的预算执行与业务决策；作为当地管理方配合HRBP完成合规与绩效跟踪。' },
+  { role: 'country-hrbp', desc: '作为目的国当地HR支持：协助办理当地入职手续、当地社保/税务登记、当地劳动法合规咨询、文化适应支持、当地员工关系处理。' }
+];
+
+const STORAGE_KEY = 'expat_sop_kanban_v1';
+const ROLE_STORAGE_KEY = 'expat_sop_role_assignments_v1';
+let roleAssignments = [];
+
+let cards = [];
+let editingCardId = null;
+let draggedCardId = null;
+
+function loadData() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try {
+      const data = JSON.parse(saved);
+      cards = data.cards || [];
+      return;
+    } catch(e) {}
+  }
+  cards = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ cards }));
+}
+
+function loadRoleAssignments() {
+  const saved = localStorage.getItem(ROLE_STORAGE_KEY);
+  if (saved) {
+    try {
+      roleAssignments = JSON.parse(saved);
+      return;
+    } catch(e) {}
+  }
+  roleAssignments = JSON.parse(JSON.stringify(DEFAULT_ROLE_ASSIGNMENTS));
+}
+
+function saveRoleAssignments() {
+  localStorage.setItem(ROLE_STORAGE_KEY, JSON.stringify(roleAssignments));
+}
+
+function renderRoleGrid() {
+  const grid = document.getElementById('roleGrid');
+  grid.innerHTML = '';
+
+  roleAssignments.forEach(ra => {
+    const card = document.createElement('div');
+    card.className = 'role-card';
+    card.onclick = () => openRoleModal(ra.role);
+    card.innerHTML = `
+      <div class="role-card-edit-hint">点击编辑</div>
+      <div class="role-card-header">
+        <span class="role-card-dot" style="background:${ROLE_DOT_COLORS[ra.role]}"></span>
+        <span class="role-card-name">${ROLE_LABELS[ra.role]}</span>
+      </div>
+      <div class="role-card-body">${escapeHtml(ra.desc || '')}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+let editingRoleKey = null;
+
+function openRoleModal(roleKey) {
+  editingRoleKey = roleKey;
+  const ra = roleAssignments.find(r => r.role === roleKey);
+  document.getElementById('roleModalTitle').textContent = '编辑角色分工';
+  document.getElementById('roleName').value = ROLE_LABELS[roleKey];
+  document.getElementById('roleDesc').value = ra ? ra.desc : '';
+  document.getElementById('roleModal').classList.add('active');
+  setTimeout(() => document.getElementById('roleDesc').focus(), 100);
+}
+
+function closeRoleModal() {
+  document.getElementById('roleModal').classList.remove('active');
+  editingRoleKey = null;
+}
+
+function saveRoleAssignment() {
+  const desc = document.getElementById('roleDesc').value.trim();
+  if (!desc) {
+    showToast('请输入分工内容');
+    return;
+  }
+  const ra = roleAssignments.find(r => r.role === editingRoleKey);
+  if (ra) ra.desc = desc;
+  saveRoleAssignments();
+  renderRoleGrid();
+  closeRoleModal();
+  showToast('角色分工已更新');
+}
+
+function toggleRoleSection() {
+  const section = document.getElementById('roleSection');
+  const header = section.querySelector('.role-section-header');
+  section.classList.toggle('collapsed');
+  header.classList.toggle('collapsed');
+}
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  const filterRole = document.getElementById('filterRole').value;
+
+  board.innerHTML = '';
+
+  COLUMN_CONFIG.forEach(col => {
+    const colCards = cards.filter(c => c.col === col.id)
+      .filter(c => !filterRole || (c.roles && c.roles.includes(filterRole)));
+
+    const column = document.createElement('div');
+    column.className = 'column';
+    column.innerHTML = `
+      <div class="column-header">
+        <div class="column-title">
+          <span class="column-dot" style="background:${col.dot}"></span>
+          <span>${col.title}</span>
+          <span class="column-badge">${colCards.length}</span>
+        </div>
+      </div>
+      <div class="column-body" data-col="${col.id}">
+        ${colCards.length === 0 ? '<div class="empty-hint">暂无任务</div>' : ''}
+      </div>
+      <div class="column-footer">
+        <button class="add-card-btn" onclick="openModal(null, '${col.id}')">+ 添加任务</button>
+      </div>
+    `;
+    board.appendChild(column);
+
+    const body = column.querySelector('.column-body');
+    colCards.forEach(card => body.appendChild(createCardElement(card)));
+
+    body.addEventListener('dragover', e => {
+      e.preventDefault();
+      body.classList.add('drag-over');
+    });
+    body.addEventListener('dragleave', e => {
+      if (e.target === body) body.classList.remove('drag-over');
+    });
+    body.addEventListener('drop', e => {
+      e.preventDefault();
+      body.classList.remove('drag-over');
+      if (draggedCardId) {
+        const card = cards.find(c => c.id === draggedCardId);
+        if (card && card.col !== col.id) {
+          card.col = col.id;
+          saveData();
+          renderBoard();
+          showToast(`已移至「${col.title}」`);
+        }
+      }
+    });
+  });
+}
+
+function createCardElement(card) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.draggable = true;
+  el.dataset.id = card.id;
+
+  let tagsHtml = '';
+  if (card.roles) {
+    card.roles.forEach(r => {
+      tagsHtml += `<span class="tag ${ROLE_TAG_CLASS[r]}">${ROLE_LABELS[r]}</span>`;
+    });
+  }
+
+  let deadlineHtml = '';
+  if (card.deadline) {
+    deadlineHtml = `<span class="card-deadline">&#128197; ${card.deadline}</span>`;
+  }
+
+  el.innerHTML = `
+    <div class="card-actions">
+      <button class="card-action-btn" onclick="event.stopPropagation();openModal('${card.id}')" title="编辑">&#9998;</button>
+      <button class="card-action-btn delete" onclick="event.stopPropagation();deleteCard('${card.id}')" title="删除">&times;</button>
+    </div>
+    <div class="card-title">${escapeHtml(card.title)}</div>
+    ${card.desc ? `<div class="card-desc">${escapeHtml(card.desc)}</div>` : ''}
+    <div class="card-tags">${tagsHtml}</div>
+    <div class="card-meta">
+      ${deadlineHtml}
+      <span></span>
+    </div>
+  `;
+
+  el.addEventListener('dragstart', e => {
+    draggedCardId = card.id;
+    el.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  el.addEventListener('dragend', e => {
+    el.classList.remove('dragging');
+    draggedCardId = null;
+  });
+  el.addEventListener('click', e => {
+    if (!e.target.closest('.card-action-btn')) {
+      openModal(card.id);
+    }
+  });
+
+  return el;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text || '';
+  return div.innerHTML;
+}
+
+function openModal(cardId, defaultCol) {
+  editingCardId = cardId;
+  const modal = document.getElementById('cardModal');
+  const title = document.getElementById('modalTitle');
+  const colSelect = document.getElementById('cardColumn');
+
+  colSelect.innerHTML = COLUMN_CONFIG.map(c =>
+    `<option value="${c.id}">${c.title}</option>`
+  ).join('');
+
+  if (cardId) {
+    const card = cards.find(c => c.id === cardId);
+    if (!card) return;
+    title.textContent = '编辑任务';
+    document.getElementById('cardTitle').value = card.title || '';
+    document.getElementById('cardDesc').value = card.desc || '';
+    colSelect.value = card.col;
+    document.getElementById('cardDeadline').value = card.deadline || '';
+    document.getElementById('roleDept').checked = card.roles && card.roles.includes('dept');
+    document.getElementById('roleHrbp').checked = card.roles && card.roles.includes('hrbp');
+    document.getElementById('roleHrbpLead').checked = card.roles && card.roles.includes('hrbp-lead');
+    document.getElementById('roleEmployee').checked = card.roles && card.roles.includes('employee');
+    document.getElementById('roleSupervisor').checked = card.roles && card.roles.includes('supervisor');
+    document.getElementById('roleSsc').checked = card.roles && card.roles.includes('ssc');
+    document.getElementById('roleCountryGm').checked = card.roles && card.roles.includes('country-gm');
+    document.getElementById('roleCountryHrbp').checked = card.roles && card.roles.includes('country-hrbp');
+  } else {
+    title.textContent = '新增任务';
+    document.getElementById('cardTitle').value = '';
+    document.getElementById('cardDesc').value = '';
+    colSelect.value = defaultCol || COLUMN_CONFIG[0].id;
+    document.getElementById('cardDeadline').value = '';
+    document.getElementById('roleDept').checked = false;
+    document.getElementById('roleHrbp').checked = false;
+    document.getElementById('roleHrbpLead').checked = false;
+    document.getElementById('roleEmployee').checked = false;
+    document.getElementById('roleSupervisor').checked = false;
+    document.getElementById('roleSsc').checked = false;
+    document.getElementById('roleCountryGm').checked = false;
+    document.getElementById('roleCountryHrbp').checked = false;
+  }
+
+  modal.classList.add('active');
+  setTimeout(() => document.getElementById('cardTitle').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('cardModal').classList.remove('active');
+  editingCardId = null;
+}
+
+function saveCard() {
+  const title = document.getElementById('cardTitle').value.trim();
+  if (!title) {
+    showToast('请输入任务名称');
+    return;
+  }
+
+  const roles = [];
+  if (document.getElementById('roleDept').checked) roles.push('dept');
+  if (document.getElementById('roleHrbp').checked) roles.push('hrbp');
+  if (document.getElementById('roleHrbpLead').checked) roles.push('hrbp-lead');
+  if (document.getElementById('roleEmployee').checked) roles.push('employee');
+  if (document.getElementById('roleSupervisor').checked) roles.push('supervisor');
+  if (document.getElementById('roleSsc').checked) roles.push('ssc');
+  if (document.getElementById('roleCountryGm').checked) roles.push('country-gm');
+  if (document.getElementById('roleCountryHrbp').checked) roles.push('country-hrbp');
+
+  const cardData = {
+    title,
+    desc: document.getElementById('cardDesc').value.trim(),
+    col: document.getElementById('cardColumn').value,
+    deadline: document.getElementById('cardDeadline').value,
+    roles
+  };
+
+  if (editingCardId) {
+    const card = cards.find(c => c.id === editingCardId);
+    if (card) Object.assign(card, cardData);
+    showToast('任务已更新');
+  } else {
+    cardData.id = 'c' + Date.now();
+    cards.push(cardData);
+    showToast('任务已添加');
+  }
+
+  saveData();
+  renderBoard();
+  closeModal();
+}
+
+function deleteCard(cardId) {
+  if (confirm('确认删除此任务？')) {
+    cards = cards.filter(c => c.id !== cardId);
+    saveData();
+    renderBoard();
+    showToast('任务已删除');
+  }
+}
+
+function exportData() {
+  const data = JSON.stringify({ cards, exportDate: new Date().toISOString(), version: 1 }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `外派SOP看板_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('已导出 JSON 文件');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.cards && Array.isArray(data.cards)) {
+        if (confirm(`导入 ${data.cards.length} 条任务？将覆盖当前看板数据。`)) {
+          cards = data.cards;
+          saveData();
+          renderBoard();
+          showToast('导入成功');
+        }
+      } else {
+        showToast('文件格式不正确');
+      }
+    } catch(err) {
+      showToast('导入失败：JSON 解析错误');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function resetData() {
+  if (confirm('确认重置为默认 SOP 模板？当前所有自定义数据将丢失。')) {
+    cards = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+    roleAssignments = JSON.parse(JSON.stringify(DEFAULT_ROLE_ASSIGNMENTS));
+    saveData();
+    saveRoleAssignments();
+    renderBoard();
+    renderRoleGrid();
+    showToast('已重置为默认模板');
+  }
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+function switchView(view) {
+  const board = document.getElementById('board');
+  const flowchart = document.getElementById('flowchart');
+  const tabs = document.querySelectorAll('.view-tab');
+
+  tabs.forEach(t => t.classList.remove('active'));
+  document.querySelector(`.view-tab[data-view="${view}"]`).classList.add('active');
+
+  if (view === 'kanban') {
+    board.classList.remove('hidden');
+    flowchart.classList.remove('active');
+  } else {
+    board.classList.add('hidden');
+    flowchart.classList.add('active');
+    renderFlowchart();
+  }
+}
+
+function renderFlowchart() {
+  const container = document.getElementById('flowchart');
+  const filterRole = document.getElementById('filterRole').value;
+
+  let html = '<div class="flowchart-track">';
+
+  COLUMN_CONFIG.forEach((col, idx) => {
+    const colCards = cards.filter(c => c.col === col.id)
+      .filter(c => !filterRole || (c.roles && c.roles.includes(filterRole)));
+
+    // Connector arrow between stages
+    if (idx > 0) {
+      html += '<div class="flowchart-connector"></div>';
+    }
+
+    html += `<div class="flowchart-stage">
+      <div class="flowchart-stage-header">
+        <div class="flowchart-stage-num" style="background:${col.dot}">${idx + 1}</div>
+        <div class="flowchart-stage-info">
+          <h3>${col.title}</h3>
+          <p>${colCards.length} 项任务</p>
+        </div>
+      </div>
+      <div class="flowchart-tasks">`;
+
+    if (colCards.length > 0) {
+      colCards.forEach(card => {
+        let rolesHtml = '';
+        if (card.roles) {
+          card.roles.forEach(r => {
+            rolesHtml += `<span class="tag ${ROLE_TAG_CLASS[r]}" style="font-size:10px;padding:2px 8px;border-radius:3px;">${ROLE_LABELS[r]}</span>`;
+          });
+        }
+
+        html += `<div class="flowchart-task">
+          <div class="flowchart-task-title">${escapeHtml(card.title)}</div>
+          ${card.desc ? `<div class="flowchart-task-desc">${escapeHtml(card.desc)}</div>` : ''}
+          <div class="flowchart-task-roles">${rolesHtml}</div>
+        </div>`;
+      });
+    } else {
+      html += '<div class="flowchart-empty">暂无任务</div>';
+    }
+
+    html += '</div></div>';
+  });
+
+  // End marker
+  html += `<div class="flowchart-end">
+    <div class="flowchart-end-marker"></div>
+    <span>结束</span>
+  </div>`;
+
+  html += '</div>';
+
+  container.innerHTML = html;
+}
+
+document.getElementById('filterRole').addEventListener('change', () => {
+  renderBoard();
+  renderFlowchart();
+});
+document.getElementById('cardModal').addEventListener('click', e => {
+  if (e.target.id === 'cardModal') closeModal();
+});
+document.getElementById('roleModal').addEventListener('click', e => {
+  if (e.target.id === 'roleModal') closeRoleModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeRoleModal(); }
+});
+
+loadData();
+loadRoleAssignments();
+renderBoard();
+renderRoleGrid();
+</script>
+</body>
+</html>
